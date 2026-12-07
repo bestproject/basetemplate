@@ -20,30 +20,27 @@ import $ from 'jquery';
 /**
  * Changes elements class on scroll
  */
-$.fn.classOnScroll = function(scrolledClass = "scrolled") {
+$.fn.classOnScroll = function (distance = 0, scrolledClass = "scrolled") {
 
-    // On scroll check the element
-    this.each((idx, el)=>{
-        $(window).scroll(()=>{
-            const scroll = $(window).scrollTop();
-            const $element = $(el);
-            if (scroll > 0) {
-                $element.addClass(scrolledClass);
-            } else {
-                $element.removeClass(scrolledClass);
-            }
-        });
-    });
+    // Check element position
+    let checkElement = function () {
+        const $element = $(this);
 
-    // On load check the element
-    this.each((idx, el)=>{
-        const scroll = $(window).scrollTop();
-        const $element = $(el);
-        if (scroll > 0) {
+        if ($(window).scrollTop() > distance) {
             $element.addClass(scrolledClass);
         } else {
             $element.removeClass(scrolledClass);
         }
+    }
+
+    // Process each element in set
+    this.each(function (idx, el) {
+
+        // Check position on load
+        let checkOnLoad = $.proxy(checkElement, el);
+        checkOnLoad();
+
+        window.addEventListener('scroll', checkOnLoad, { passive: true });
     });
 
 };
